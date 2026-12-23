@@ -319,7 +319,7 @@ build_kernel() {
 	fi
 
 	info "make -j${jobs} CC=${cc} ${MAKE_ARGS[*]}"
-	make -j"$jobs" CC="$cc" "${MAKE_ARGS[@]}" \
+	make -j"$jobs" CC="$cc" "${MAKE_ARGS[@]}" ${KERNEL_MAKE_TARGET:-Image.gz} \
 		|| die "kernel build failed"
 
 	if $ccache_active; then
