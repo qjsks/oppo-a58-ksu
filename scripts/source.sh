@@ -61,7 +61,17 @@ fi
 if [ -d "${WORKSPACE}/vendor" ]; then
 	ln -sfn "${KERNEL_DIR}" "${WORKSPACE}/vendor/kernel-4.19"
 	ln -sfn "${KERNEL_DIR}" "${KERNEL_DIR}/drivers/kernel-4.19"
-	ok "kernel-4.19 aliases created for vendor header includes"
+	# scp_feature_define.h does `#include "scp.h"` but scp.h/scp_rv.h/scp_cm4.h
+# live in scp/include/, and the vendor sensor Makefile only adds that -I path
+# when TARGET_PRODUCT contains "k419" (unset in CI). Alias the headers in place.
+SCP_DIR="${KERNEL_DIR}/drivers/misc/mediatek/scp"
+if [ -d "${SCP_DIR}/include" ] && [ -d "${SCP_DIR}/rv" ]; then
+	for h in scp.h scp_rv.h scp_cm4.h; do
+		[ -f "${SCP_DIR}/include/${h}" ] && ln -sfn "../include/${h}" "${SCP_DIR}/rv/${h}"
+	done
+	ok "scp header aliases created"
+fi
+ok "kernel-4.19 aliases created for vendor header includes"
 fi
 # LOCALVERSION is used purely to decorate artifact names.
 if is_true "${ADD_LOCALVERSION_TO_FILENAME:-false}" && [ -f "${KERNEL_DIR}/localversion" ]; then
