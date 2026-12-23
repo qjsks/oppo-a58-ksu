@@ -53,6 +53,16 @@ if [ -n "${KERNEL_MODULES_SOURCE:-}" ]; then
 	endgroup
 fi
 
+# OPPO/MTK vendor headers (e.g. charger_ic/oplus_battery_mtk6833R.h) include
+# "../../../../kernel-4.19/drivers/..." -- relative to the vendor/ tree root --
+# and the same path is also resolved against the kernel tree when the file is
+# reached through drivers/power/oplus -> ../../../vendor/oplus/kernel/charger/.
+# Provide a kernel-4.19 alias in both places so either form resolves.
+if [ -d "${WORKSPACE}/vendor" ]; then
+	ln -sfn "${KERNEL_DIR}" "${WORKSPACE}/vendor/kernel-4.19"
+	ln -sfn "${KERNEL_DIR}" "${KERNEL_DIR}/drivers/kernel-4.19"
+	ok "kernel-4.19 aliases created for vendor header includes"
+fi
 # LOCALVERSION is used purely to decorate artifact names.
 if is_true "${ADD_LOCALVERSION_TO_FILENAME:-false}" && [ -f "${KERNEL_DIR}/localversion" ]; then
 	export_env LOCALVERSION "$(cat "${KERNEL_DIR}/localversion")"
